@@ -16,6 +16,7 @@ function setupModule(cfg){
   var resultArea = document.getElementById(cfg.prefix + "-result");
 
   var currentFile = null;
+  var lastResultUrl = null;
   var selectedFormat = formatButtons.length ? formatButtons[0].dataset.format : null;
 
   formatButtons.forEach(function(btn){
@@ -26,12 +27,20 @@ function setupModule(cfg){
     });
   });
 
+  function clearResult(){
+    if (lastResultUrl){
+      URL.revokeObjectURL(lastResultUrl);
+      lastResultUrl = null;
+    }
+    resultArea.innerHTML = "";
+  }
+
   function resetState(){
     currentFile = null;
     input.value = "";
     fileInfo.classList.remove("visible");
     convertBtn.disabled = true;
-    resultArea.innerHTML = "";
+    clearResult();
     status.textContent = "";
     status.className = "status-line";
     progressBar.style.width = "0%";
@@ -43,7 +52,7 @@ function setupModule(cfg){
     fileSizeEl.textContent = formatBytes(file.size);
     fileInfo.classList.add("visible");
     convertBtn.disabled = false;
-    resultArea.innerHTML = "";
+    clearResult();
     status.textContent = "";
     status.className = "status-line";
     progressBar.style.width = "0%";
@@ -79,7 +88,7 @@ function setupModule(cfg){
     status.className = "status-line";
     status.textContent = "Processando…";
     progressBar.style.width = "5%";
-    resultArea.innerHTML = "";
+    clearResult();
     try {
       var blob = await cfg.convert(currentFile, selectedFormat, function(pct){
         progressBar.style.width = pct + "%";
@@ -89,7 +98,17 @@ function setupModule(cfg){
       var baseName = currentFile.name.replace(/\.[^.]+$/, "");
       var outName = baseName + "." + ext;
       var url = URL.createObjectURL(blob);
+      lastResultUrl = url;
+
+      var previewHtml = "";
+      if (cfg.preview === "image"){
+        previewHtml = '<img class="preview-media preview-image" src="'+url+'" alt="Pré-visualização de '+escapeHtml(outName)+'">';
+      } else if (cfg.preview === "audio"){
+        previewHtml = '<audio class="preview-media preview-audio" controls preload="metadata" src="'+url+'"></audio>';
+      }
+
       resultArea.innerHTML =
+        previewHtml +
         '<a class="download-btn" href="'+url+'" download="'+escapeHtml(outName)+'">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 11 12 16 17 11"/><line x1="5" y1="20" x2="19" y2="20"/></svg>' +
         'Baixar '+escapeHtml(outName)+'</a>';
@@ -110,9 +129,28 @@ function setupModule(cfg){
 
 document.addEventListener("DOMContentLoaded", function(){
 
+  // Abas: alterna qual painel de módulo fica visível
+  var tabs = document.querySelectorAll(".tab");
+  var panels = document.querySelectorAll(".panels .module");
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+      var target = tab.dataset.target;
+      panels.forEach(function(panel){
+        panel.hidden = panel.id !== target;
+      });
+    });
+  });
+
   // Módulo 1: Imagem
   setupModule({
     prefix: "img",
+    preview: "image",
     formats: [
       {value:"image/png", ext:"png"},
       {value:"image/jpeg", ext:"jpg"},
@@ -129,6 +167,7 @@ document.addEventListener("DOMContentLoaded", function(){
   // Módulo 2: Áudio
   setupModule({
     prefix: "audio",
+    preview: "audio",
     formats: [
       {value:"wav", ext:"wav"},
       {value:"mp3", ext:"mp3"}
@@ -149,6 +188,7 @@ document.addEventListener("DOMContentLoaded", function(){
   // Módulo 3: Vídeo -> Áudio
   setupModule({
     prefix: "video",
+    preview: "audio",
     formats: [
       {value:"wav", ext:"wav"},
       {value:"mp3", ext:"mp3"}

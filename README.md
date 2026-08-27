@@ -2,7 +2,11 @@
 
 Conversor de arquivos que roda inteiramente no navegador — imagens, áudio e extração de trilha sonora de vídeos. Sem backend, sem upload, sem instalação.
 
+Navegação em abas: cada tipo de conversão fica em um painel próprio. No desktop as abas aparecem como um seletor no topo; no mobile viram uma barra de navegação fixa na parte inferior, no estilo dos apps nativos de iOS e Android.
+
 ## Módulos
+
+Depois de converter, cada módulo mostra um preview do resultado — a imagem convertida aparece em miniatura, e o áudio (dos módulos Áudio e Vídeo → Áudio) vem com um player nativo para ouvir antes de baixar.
 
 | Módulo | Entrada | Saída |
 |---|---|---|
@@ -24,19 +28,29 @@ Nenhum arquivo é enviado para nenhum servidor — a conversão acontece localme
 ```
 transdutor/
 ├── index.html
+├── manifest.json          # ícone e nome para "Adicionar à tela inicial" (Android)
 ├── README.md
 ├── LICENSE
 └── assets/
     ├── css/
-    │   └── styles.css        # tokens de design, layout e componentes
+    │   └── styles.css        # tokens de design, layout, abas e componentes
     ├── js/
     │   ├── utils.js           # helpers compartilhados (bytes, escape, PCM)
     │   ├── audio-engine.js    # decodificação + encoders WAV/MP3
     │   ├── image-converter.js # conversão de imagem via Canvas
-    │   └── ui.js               # controlador de UI e registro dos módulos
+    │   └── ui.js               # abas, controlador de UI e registro dos módulos
     └── icons/
-        └── favicon.svg
+        ├── favicon.svg
+        ├── apple-touch-icon.png  # ícone para a tela inicial no iOS
+        ├── icon-192.png          # ícones do manifest (Android)
+        └── icon-512.png
 ```
+
+## Mobile (iOS/Android)
+
+- Abas viram uma barra fixa na parte inferior da tela em telas estreitas, com área de toque confortável e respeitando o "notch"/home indicator do iPhone (`env(safe-area-inset-*)`).
+- `viewport-fit=cover` + meta tags de `apple-mobile-web-app-*` e `mobile-web-app-capable` permitem adicionar o site à tela inicial no iOS e no Android com ícone e nome próprios.
+- Estados de `:hover` só se aplicam em dispositivos com ponteiro de verdade (`@media (hover: hover)`), evitando o efeito de botão "grudado" depois de um toque.
 
 ## Rodando localmente
 

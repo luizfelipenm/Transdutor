@@ -73,23 +73,7 @@ img,svg{display:block;}
   flex-shrink:0;
 }
 .brand .mark *{stroke:var(--amber);}
-.navlinks{
-  display:flex;
-  gap:26px;
-  list-style:none;
-  margin:0;padding:0;
-}
-.navlinks a{
-  font-family:var(--mono);
-  font-size:12px;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  text-decoration:none;
-  color:var(--text-dim);
-  transition:color .15s ease;
-}
-.navlinks a:hover{color:var(--amber);}
-@media (max-width:700px){ .navlinks{display:none;} }
+.navlinks{display:none;}
 
 /* ---------- HERO ---------- */
 header.hero{
@@ -235,6 +219,73 @@ h1 span{color:var(--amber);}
 }
 @media (max-width:700px){ .steps{grid-template-columns:1fr;} }
 
+/* ---------- TABS ---------- */
+.tabbar{
+  display:flex;
+  gap:6px;
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-radius:999px;
+  padding:5px;
+  margin:0 auto 32px;
+  max-width:fit-content;
+  box-shadow:var(--shadow);
+}
+.tab{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 18px;
+  border-radius:999px;
+  border:none;
+  background:transparent;
+  color:var(--text-dim);
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:.03em;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s ease, color .15s ease;
+  white-space:nowrap;
+}
+.tab svg{width:15px;height:15px;flex-shrink:0;}
+.tab svg *{stroke:currentColor;}
+.tab.active{background:var(--amber);color:#1c1608;font-weight:600;}
+
+@media (max-width:700px){
+  .tabbar{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:30;
+    max-width:none;
+    margin:0;
+    border-radius:0;
+    border:none;
+    border-top:1px solid var(--line-soft);
+    background:rgba(24,22,15,.94);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    padding:6px max(10px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
+    justify-content:space-around;
+    gap:2px;
+    box-shadow:none;
+  }
+  .tab{
+    flex-direction:column;
+    gap:3px;
+    flex:1;
+    padding:8px 4px;
+    border-radius:10px;
+    font-size:10.5px;
+    min-height:48px;
+    justify-content:center;
+  }
+  .tab svg{width:20px;height:20px;}
+  .tab.active{background:transparent;color:var(--amber);}
+  main{padding-bottom:calc(78px + env(safe-area-inset-bottom));}
+}
+
 /* ---------- MODULES ---------- */
 main{padding:44px 0 40px;}
 .section-label{
@@ -245,10 +296,9 @@ main{padding:44px 0 40px;}
   color:var(--text-dim);
   margin:0 0 24px;
 }
-.modules{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:22px;
+.panels{
+  max-width:640px;
+  margin:0 auto;
 }
 .module{
   position:relative;
@@ -263,7 +313,7 @@ main{padding:44px 0 40px;}
   box-shadow:var(--shadow);
   transition:border-color .2s ease, transform .2s ease;
 }
-.module:hover{border-color:var(--line);transform:translateY(-2px);}
+.module[hidden]{display:none;}
 .module .screw{
   position:absolute;
   width:6px;height:6px;
@@ -316,8 +366,10 @@ main{padding:44px 0 40px;}
   cursor:pointer;
   transition:border-color .15s ease, background .15s ease;
   background:var(--panel-raised);
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-.dropzone:hover, .dropzone.dragover{
+.dropzone.dragover{
   border-color:var(--amber);
   background:#332c1d;
 }
@@ -362,17 +414,19 @@ main{padding:44px 0 40px;}
 .file-info .file-size{color:var(--text-dim);flex-shrink:0;}
 .file-info .file-clear{
   flex-shrink:0;
-  width:20px;height:20px;
-  border-radius:5px;
+  width:28px;height:28px;
+  border-radius:6px;
   border:1px solid var(--line);
   background:transparent;
   color:var(--text-dim);
   cursor:pointer;
-  font-size:12px;
+  font-size:13px;
   line-height:1;
   display:flex;
   align-items:center;
   justify-content:center;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 .file-info .file-clear:hover{color:var(--rust);border-color:var(--rust);}
 
@@ -387,17 +441,19 @@ main{padding:44px 0 40px;}
 .format-row{display:flex;flex-wrap:wrap;gap:8px;}
 .format-row button{
   font-family:var(--mono);
-  font-size:12px;
+  font-size:12.5px;
   letter-spacing:.04em;
-  padding:7px 13px;
+  padding:9px 15px;
+  min-height:40px;
   border-radius:6px;
   border:1px solid var(--line);
   background:transparent;
   color:var(--text-dim);
   cursor:pointer;
   transition:all .12s ease;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-.format-row button:hover{border-color:var(--amber);color:var(--text);}
 .format-row button.active{
   background:var(--amber);
   border-color:var(--amber);
@@ -421,8 +477,9 @@ main{padding:44px 0 40px;}
   align-items:center;
   justify-content:center;
   gap:8px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-.convert-btn:hover:not(:disabled){filter:brightness(1.08);}
 .convert-btn:active:not(:disabled){transform:translateY(1px);}
 .convert-btn:disabled{
   background:transparent;
@@ -463,6 +520,21 @@ main{padding:44px 0 40px;}
 .status-line.is-error{color:var(--rust);}
 .status-line.is-success{color:var(--green);}
 .result{min-height:2px;}
+.preview-media{display:block;margin:0 auto 12px;}
+.preview-image{
+  max-height:220px;
+  width:auto;
+  max-width:100%;
+  border-radius:8px;
+  border:1px solid var(--line-soft);
+  background:var(--panel-raised);
+  object-fit:contain;
+}
+.preview-audio{
+  width:100%;
+  border-radius:8px;
+  color-scheme:dark;
+}
 .download-btn{
   display:inline-flex;
   align-items:center;
@@ -477,8 +549,9 @@ main{padding:44px 0 40px;}
   font-family:var(--mono);
   font-size:12.5px;
   font-weight:600;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-.download-btn:hover{background:rgba(127,166,92,.1);}
 .download-btn svg{width:14px;height:14px;}
 .download-btn svg *{stroke:var(--green);}
 
@@ -523,5 +596,27 @@ footer .foot-meta{
 @media (max-width:860px){
   .hero-grid{grid-template-columns:1fr;}
   .vu{order:-1;height:110px;}
-  .modules{grid-template-columns:1fr;}
+}
+
+/* ---------- TOQUE (iOS/Android) ---------- */
+/* Aplica :hover só em dispositivos com ponteiro de verdade, evitando o
+   "hover grudado" que aparece depois de um toque em telas sensíveis. */
+@media (hover:hover) and (pointer:fine){
+  .dropzone:hover{border-color:var(--amber);background:#332c1d;}
+  .format-row button:hover{border-color:var(--amber);color:var(--text);}
+  .convert-btn:hover:not(:disabled){filter:brightness(1.08);}
+  .module:hover{border-color:var(--line);transform:translateY(-2px);}
+  .download-btn:hover{background:rgba(127,166,92,.1);}
+  .tab:hover:not(.active){color:var(--text);}
+}
+
+/* Área de toque mínima e sem o retângulo cinza de toque padrão do Android/iOS */
+button, .dropzone, a{
+  -webkit-tap-highlight-color:transparent;
+}
+@supports (padding: max(0px)){
+  body{
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+  }
 }
