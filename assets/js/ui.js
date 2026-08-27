@@ -1,6 +1,6 @@
 /* ui.js — controlador genérico de módulo (dropzone, formatos, conversão)
-   e o registro dos 3 módulos do site. Depende de utils.js, audio-engine.js
-   e image-converter.js, carregados antes deste arquivo. */
+   e o registro dos módulos do site. Depende de utils.js, audio-engine.js,
+   image-converter.js e video-converter.js, carregados antes deste arquivo. */
 
 function setupModule(cfg){
   var drop = document.getElementById(cfg.prefix + "-drop");
@@ -90,8 +90,9 @@ function setupModule(cfg){
     progressBar.style.width = "5%";
     clearResult();
     try {
-      var blob = await cfg.convert(currentFile, selectedFormat, function(pct){
+      var blob = await cfg.convert(currentFile, selectedFormat, function(pct, message){
         progressBar.style.width = pct + "%";
+        if (message) status.textContent = message;
       });
       var fmtDef = cfg.formats.find(function(f){ return f.value === selectedFormat; });
       var ext = fmtDef ? fmtDef.ext : "bin";
@@ -101,10 +102,12 @@ function setupModule(cfg){
       lastResultUrl = url;
 
       var previewHtml = "";
-      if (cfg.preview === "image"){
+      if (blob.type.indexOf("image/") === 0){
         previewHtml = '<img class="preview-media preview-image" src="'+url+'" alt="Pré-visualização de '+escapeHtml(outName)+'">';
-      } else if (cfg.preview === "audio"){
+      } else if (blob.type.indexOf("audio/") === 0){
         previewHtml = '<audio class="preview-media preview-audio" controls preload="metadata" src="'+url+'"></audio>';
+      } else if (blob.type.indexOf("video/") === 0){
+        previewHtml = '<video class="preview-media preview-video" controls preload="metadata" playsinline src="'+url+'"></video>';
       }
 
       resultArea.innerHTML =
@@ -150,7 +153,6 @@ document.addEventListener("DOMContentLoaded", function(){
   // Módulo 1: Imagem
   setupModule({
     prefix: "img",
-    preview: "image",
     formats: [
       {value:"image/png", ext:"png"},
       {value:"image/jpeg", ext:"jpg"},
@@ -167,7 +169,6 @@ document.addEventListener("DOMContentLoaded", function(){
   // Módulo 2: Áudio
   setupModule({
     prefix: "audio",
-    preview: "audio",
     formats: [
       {value:"wav", ext:"wav"},
       {value:"mp3", ext:"mp3"}
@@ -185,10 +186,9 @@ document.addEventListener("DOMContentLoaded", function(){
     }
   });
 
-  // Módulo 3: Vídeo -> Áudio
+  // Módulo 3: Vídeo -> Áudio (extrai a trilha sonora)
   setupModule({
     prefix: "video",
-    preview: "audio",
     formats: [
       {value:"wav", ext:"wav"},
       {value:"mp3", ext:"mp3"}
@@ -208,6 +208,22 @@ document.addEventListener("DOMContentLoaded", function(){
         return wavBlob;
       }
       return await encodeMP3Async(audioBuffer, onProgress);
+    }
+  });
+
+  // Módulo 4: Vídeo (converte o formato do vídeo, via FFmpeg.wasm)
+  setupModule({
+    prefix: "vidconv",
+    formats: [
+      {value:"mp4", ext:"mp4"},
+      {value:"webm", ext:"webm"},
+      {value:"gif", ext:"gif"}
+    ],
+    convert: async function(file, format, onProgress){
+      if (typeof window.convertVideoToFormat !== "function"){
+        throw new Error("o motor de conversão de vídeo ainda está carregando. Aguarde um instante e tente de novo.");
+      }
+      return await window.convertVideoToFormat(file, format, onProgress);
     }
   });
 

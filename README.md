@@ -12,14 +12,18 @@ Depois de converter, cada módulo mostra um preview do resultado — a imagem co
 |---|---|---|
 | Imagem | PNG, JPG, WEBP, GIF, BMP | PNG, JPG, WEBP |
 | Áudio | MP3, WAV, OGG, M4A, FLAC (o que o navegador conseguir decodificar) | WAV, MP3 |
+| Vídeo | MP4, WEBM, MOV, MKV, AVI | MP4, WEBM, GIF |
 | Vídeo → Áudio | MP4, WEBM, MOV, MKV (arquivos locais) | WAV, MP3 |
+| Legenda | Vídeo + .SRT (adicionar) · Vídeo com legenda embutida (extrair) | MP4/MKV com legenda · SRT/VTT |
 
 ## Como funciona
 
-Tudo acontece no cliente, com APIs nativas do navegador:
+Tudo acontece no cliente, com APIs nativas do navegador (mais uma biblioteca client-side para vídeo):
 
 - **Imagem** — `Canvas API` (desenha o arquivo em um canvas e exporta no formato escolhido).
 - **Áudio / Vídeo → Áudio** — `Web Audio API` (`decodeAudioData`) para decodificar, e um encoder MP3 puro em JavaScript ([lamejs](https://github.com/zhuker/lamejs), via CDN) para gerar o `.mp3`. O `.wav` é escrito manualmente em PCM 16-bit.
+- **Vídeo** — [FFmpeg.wasm](https://ffmpegwasm.netlify.app/) (o FFmpeg de verdade, compilado para WebAssembly), carregado sob demanda na primeira conversão. É o único módulo que baixa algo relevante de uma CDN (o motor tem ~30 MB) e que pode demorar, já que a recodificação de vídeo é pesada mesmo rodando no navegador.
+- **Legenda** — também via FFmpeg.wasm (reaproveita o mesmo motor do módulo Vídeo). Adicionar legenda é um remux com `-c copy` (sem recodificar vídeo/áudio), por isso é rápido; a legenda entra como faixa independente (`mov_text` em MP4, `srt` em MKV), não gravada nos pixels. Extrair também é direto, mas só funciona se o vídeo já tiver uma faixa de legenda embutida.
 
 Nenhum arquivo é enviado para nenhum servidor — a conversão acontece localmente, no seu navegador.
 
@@ -38,6 +42,8 @@ transdutor/
     │   ├── utils.js           # helpers compartilhados (bytes, escape, PCM)
     │   ├── audio-engine.js    # decodificação + encoders WAV/MP3
     │   ├── image-converter.js # conversão de imagem via Canvas
+    │   ├── video-converter.js # conversão de vídeo + legendas via FFmpeg.wasm (módulo ES)
+    │   ├── subtitle-module.js # controla o módulo Legenda (dois arquivos, dois modos)
     │   └── ui.js               # abas, controlador de UI e registro dos módulos
     └── icons/
         ├── favicon.svg
@@ -75,7 +81,7 @@ Depois acesse `http://localhost:8000`.
 
 ## Compatibilidade
 
-Depende de `Canvas API`, `Web Audio API` e `WebAssembly` (para o encoder de MP3). Funciona em navegadores modernos (Chrome, Edge, Firefox, Safari recentes). A extração de áudio de arquivos de vídeo (Módulo 03) tem suporte mais consistente no Chrome.
+Depende de `Canvas API`, `Web Audio API` e `WebAssembly` (para o encoder de MP3 e para o FFmpeg.wasm). Funciona em navegadores modernos (Chrome, Edge, Firefox, Safari recentes). A extração de áudio de vídeo (Módulo 04) tem suporte mais consistente no Chrome. O módulo de conversão de formato de vídeo (Módulo 03) é o mais pesado — funciona melhor em desktop, no Chrome ou Edge; vídeos grandes/longos podem esgotar a memória disponível, especialmente em celulares.
 
 ## Licença
 

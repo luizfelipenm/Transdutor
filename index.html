@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Transdutor — Conversor de Arquivos e Áudio</title>
-<meta name="description" content="Converta imagens, áudio e extraia trilhas sonoras de vídeos diretamente no navegador. Sem instalação, sem upload, 100% local.">
+<meta name="description" content="Converta imagens, áudio e vídeo, e extraia trilhas sonoras de vídeos diretamente no navegador. Sem instalação, sem upload, 100% local.">
 <meta name="theme-color" content="#18160f">
 
 <!-- iOS -->
@@ -47,7 +47,7 @@
         <h1>Trans<span>dutor</span></h1>
         <p class="hero-sub">
           Um transdutor converte um sinal de uma forma para outra. Esta página faz o mesmo com os seus arquivos:
-          <b>imagens</b>, <b>áudio</b> e <b>trilhas de vídeo</b> — direto no navegador, sem enviar nada para nenhum servidor.
+          <b>imagens</b>, <b>áudio</b> e <b>vídeo</b> — direto no navegador, sem enviar nada para nenhum servidor.
         </p>
         <div class="badges">
           <span class="badge">
@@ -116,12 +116,27 @@
         </svg>
         <span>Áudio</span>
       </button>
+      <button class="tab" role="tab" id="tab-vidconv" aria-selected="false" aria-controls="mod-vidconv" data-target="mod-vidconv">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 7l-7 5 7 5V7z"/>
+          <rect x="1" y="5" width="15" height="14" rx="2"/>
+        </svg>
+        <span>Vídeo</span>
+      </button>
       <button class="tab" role="tab" id="tab-video" aria-selected="false" aria-controls="mod-video" data-target="mod-video">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="2" y="5" width="15" height="14" rx="2"/>
           <polygon points="22 8 17 12 22 16 22 8"/>
         </svg>
-        <span>Vídeo → Áudio</span>
+        <span>Extrair</span>
+      </button>
+      <button class="tab" role="tab" id="tab-subs" aria-selected="false" aria-controls="mod-subs" data-target="mod-subs">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="6" y1="10" x2="10" y2="10"/>
+          <line x1="6" y1="14" x2="14" y2="14"/>
+        </svg>
+        <span>Legenda</span>
       </button>
     </div>
 
@@ -230,7 +245,61 @@
         <div class="result" id="audio-result"></div>
       </section>
 
-      <!-- MÓDULO 3: VÍDEO -> ÁUDIO -->
+      <!-- MÓDULO 3: VÍDEO (conversão de formato) -->
+      <section class="module" id="mod-vidconv" role="tabpanel" aria-labelledby="tab-vidconv" hidden>
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <div class="module-head">
+          <div class="module-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 7l-7 5 7 5V7z"/>
+              <rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+          </div>
+          <div class="module-headtext">
+            <span class="module-tag">Módulo 03</span>
+            <h2 class="module-title">Vídeo</h2>
+          </div>
+        </div>
+        <p class="module-desc">Converte o vídeo entre MP4, WEBM e GIF.</p>
+
+        <label class="dropzone" id="vidconv-drop" tabindex="0" aria-label="Enviar vídeo para converter formato">
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 8 12 3 17 8"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+          </div>
+          <p><b>Clique</b> ou arraste um vídeo aqui</p>
+          <span class="accepted">MP4 · WEBM · MOV · MKV · AVI</span>
+          <input type="file" id="vidconv-input" accept="video/*">
+        </label>
+        <div class="file-info" id="vidconv-fileinfo">
+          <div class="file-meta">
+            <span class="file-name"></span>
+            <span class="file-size"></span>
+          </div>
+          <button type="button" class="file-clear" title="Remover arquivo" aria-label="Remover arquivo">✕</button>
+        </div>
+
+        <div>
+          <p class="field-label">Converter para</p>
+          <div class="format-row" id="vidconv-formats">
+            <button type="button" class="active" data-format="mp4">MP4</button>
+            <button type="button" data-format="webm">WEBM</button>
+            <button type="button" data-format="gif">GIF</button>
+          </div>
+        </div>
+
+        <button class="convert-btn" id="vidconv-convert" disabled>
+          <span class="spinner"></span>Converter vídeo
+        </button>
+        <div class="progress-track"><div class="progress-bar" id="vidconv-progressbar"></div></div>
+        <div class="status-line" id="vidconv-status" aria-live="polite"></div>
+        <div class="result" id="vidconv-result"></div>
+
+        <p class="module-note">
+          A conversão roda inteiramente no seu aparelho e pode demorar bastante, dependendo do tamanho do vídeo — prefira arquivos curtos. Na primeira vez, este módulo baixa um motor de conversão (~30 MB); depois disso ele fica pronto para o resto da sessão. Funciona melhor no Chrome ou Edge, em um computador; em celulares e vídeos grandes pode faltar memória.
+        </p>
+      </section>
+
+      <!-- MÓDULO 4: VÍDEO -> ÁUDIO -->
       <section class="module" id="mod-video" role="tabpanel" aria-labelledby="tab-video" hidden>
         <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
         <div class="module-head">
@@ -241,7 +310,7 @@
             </svg>
           </div>
           <div class="module-headtext">
-            <span class="module-tag">Módulo 03</span>
+            <span class="module-tag">Módulo 04</span>
             <h2 class="module-title">Vídeo → Áudio</h2>
           </div>
         </div>
@@ -284,6 +353,114 @@
         </p>
       </section>
 
+      <!-- MÓDULO 5: LEGENDA -->
+      <section class="module" id="mod-subs" role="tabpanel" aria-labelledby="tab-subs" hidden>
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <div class="module-head">
+          <div class="module-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <line x1="6" y1="10" x2="10" y2="10"/>
+              <line x1="6" y1="14" x2="14" y2="14"/>
+            </svg>
+          </div>
+          <div class="module-headtext">
+            <span class="module-tag">Módulo 05</span>
+            <h2 class="module-title">Legenda</h2>
+          </div>
+        </div>
+        <p class="module-desc">Adiciona uma legenda .srt a um vídeo, ou extrai a legenda já embutida em um vídeo.</p>
+
+        <div>
+          <p class="field-label">O que você quer fazer</p>
+          <div class="format-row" id="subs-mode">
+            <button type="button" class="active" data-mode="add">Adicionar ao vídeo</button>
+            <button type="button" data-mode="extract">Extrair do vídeo</button>
+          </div>
+        </div>
+
+        <!-- Modo: adicionar legenda -->
+        <div id="subs-add-block">
+          <label class="dropzone" id="subs-add-video-drop" tabindex="0" aria-label="Enviar vídeo">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 8 12 3 17 8"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+            </div>
+            <p><b>Clique</b> ou arraste o vídeo aqui</p>
+            <span class="accepted">MP4 · WEBM · MOV · MKV</span>
+            <input type="file" id="subs-add-video-input" accept="video/*">
+          </label>
+          <div class="file-info" id="subs-add-video-fileinfo">
+            <div class="file-meta">
+              <span class="file-name"></span>
+              <span class="file-size"></span>
+            </div>
+            <button type="button" class="file-clear" title="Remover arquivo" aria-label="Remover arquivo">✕</button>
+          </div>
+
+          <label class="dropzone" id="subs-add-srt-drop" tabindex="0" aria-label="Enviar arquivo de legenda .srt">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 8 12 3 17 8"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+            </div>
+            <p><b>Clique</b> ou arraste a legenda aqui</p>
+            <span class="accepted">.SRT</span>
+            <input type="file" id="subs-add-srt-input" accept=".srt">
+          </label>
+          <div class="file-info" id="subs-add-srt-fileinfo">
+            <div class="file-meta">
+              <span class="file-name"></span>
+              <span class="file-size"></span>
+            </div>
+            <button type="button" class="file-clear" title="Remover arquivo" aria-label="Remover arquivo">✕</button>
+          </div>
+
+          <div>
+            <p class="field-label">Salvar como</p>
+            <div class="format-row" id="subs-add-formats">
+              <button type="button" class="active" data-format="mp4">MP4</button>
+              <button type="button" data-format="mkv">MKV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modo: extrair legenda -->
+        <div id="subs-extract-block" hidden>
+          <label class="dropzone" id="subs-extract-drop" tabindex="0" aria-label="Enviar vídeo para extrair legenda">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 8 12 3 17 8"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+            </div>
+            <p><b>Clique</b> ou arraste o vídeo aqui</p>
+            <span class="accepted">MP4 · MKV · WEBM (com legenda embutida)</span>
+            <input type="file" id="subs-extract-input" accept="video/*">
+          </label>
+          <div class="file-info" id="subs-extract-fileinfo">
+            <div class="file-meta">
+              <span class="file-name"></span>
+              <span class="file-size"></span>
+            </div>
+            <button type="button" class="file-clear" title="Remover arquivo" aria-label="Remover arquivo">✕</button>
+          </div>
+
+          <div>
+            <p class="field-label">Extrair como</p>
+            <div class="format-row" id="subs-extract-formats">
+              <button type="button" class="active" data-format="srt">SRT</button>
+              <button type="button" data-format="vtt">VTT</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="convert-btn" id="subs-convert" disabled>
+          <span class="spinner"></span>Processar
+        </button>
+        <div class="progress-track"><div class="progress-bar" id="subs-progressbar"></div></div>
+        <div class="status-line" id="subs-status" aria-live="polite"></div>
+        <div class="result" id="subs-result"></div>
+
+        <p class="module-note">
+          Legendas adicionadas ficam como uma faixa independente (ligar/desligar no player), não gravadas nos pixels do vídeo — assim funciona sem precisar re-codificar quase nada, é rápido e confiável. Para extrair, o vídeo já precisa ter uma legenda embutida (ex.: um MKV com faixa de legenda); vídeos sem legenda não têm o que extrair.
+        </p>
+      </section>
+
     </div>
   </div>
 </main>
@@ -293,7 +470,7 @@
     <div class="foot-grid">
       <div>
         <h4>Privacidade</h4>
-        <p>Todo o processamento acontece no seu navegador, com Canvas e Web Audio API. Nenhum arquivo é enviado a um servidor — inclusive funciona offline depois de carregada a página (exceto o carregamento inicial das fontes e do codificador de MP3).</p>
+        <p>Todo o processamento acontece no seu navegador, com Canvas, Web Audio API e (no módulo Vídeo) FFmpeg.wasm. Nenhum arquivo é enviado a um servidor — a conversão roda localmente. As fontes, o codificador de MP3 e o motor de vídeo são carregados de uma CDN na primeira vez que são usados.</p>
       </div>
     </div>
     <p class="foot-meta">Transdutor · código aberto sob licença MIT</p>
@@ -304,6 +481,8 @@
 <script src="assets/js/utils.js"></script>
 <script src="assets/js/audio-engine.js"></script>
 <script src="assets/js/image-converter.js"></script>
+<script type="module" src="assets/js/video-converter.js"></script>
+<script src="assets/js/subtitle-module.js"></script>
 <script src="assets/js/ui.js"></script>
 </body>
 </html>
